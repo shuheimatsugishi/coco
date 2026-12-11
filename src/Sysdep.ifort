@@ -5,7 +5,7 @@ FFLAGS  = -fp-model precise -mcmodel=large -shared-intel -convert big_endian -fp
 #FFLAGS  = -check all -init=arrays,snan,minus_huge -fp-model precise -mcmodel=large -shared-intel -convert big_endian -fpe0 -traceback
 
 
-FOPTION = $(FFLAGS) -I$(OGCMDIR)/src/include -I$(OGCMDIR)/src/module -I$(OGCMDIR)/src/touza -I$(OGCMDIR)/src/build $(OPTBDY) $(OPTSRST) $(OPTBBL) $(OPTTRIPOLE) $(OPTIO) $(OPTEXMASK) $(OPTTOUZA)
+FOPTION = $(FFLAGS) -I$(OGCMDIR)/src/include -I$(OGCMDIR)/src/module -I$(OGCMDIR)/src/touza -I$(OGCMDIR)/src/build $(OPTBDY) $(OPTSRST) $(OPTBBL) $(OPTTRIPOLE) $(OPTIO) $(OPTEXMASK) $(OPTTOUZA) $(OPTCPL)
 
 AR	= ar r
 RANLIB	= ranlib

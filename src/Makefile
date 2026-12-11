@@ -6,7 +6,7 @@ MAIN    = $(MODEL).o
 all:lib $(TARGET)
 
 $(TARGET):$(LIBOGCM) $(MAIN)
-	$(FC) $(FOPTION) -o $@ $(MAIN) $(LIBOGCM)
+	$(FC) $(FOPTION) -o $@ $(MAIN) $(LIBOGCM) $(LIBCPL)
 
 lib: modules
 	$(MAKE) -C build $@

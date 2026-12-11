@@ -39,3 +39,12 @@ SRCENS  =
 
 TARGET	= $(OGCMDIR)/bin/$(MODEL)
 LIBOGCM	= $(OGCMDIR)/lib/lib$(MODEL).a
+
+### Coupling with an atmosphere model (MPMD) ###
+## OPTCPL : enable the coupling hooks (cpl_ocn) in icedcoco.F90.
+##          Add -I<dir> for the coupler's .mod files if needed.
+## LIBCPL : coupler libraries linked to the executable.
+## e.g. NICAM-COCO with jsp/jcup (build NICAM/Coupler with ENABLE_COCO_V6=T first):
+#OPTCPL = -DOPT_CPL -I$(NICAM)/Coupler/include
+#LIBCPL = -L$(NICAM)/Coupler/lib -lcuplim_interp -ljsp -lh3oump -lcuplim -ljcup
+#SRCOPT += cpl_ocn.jsp sfcng.CPL

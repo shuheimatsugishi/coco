@@ -4,7 +4,8 @@ FC	= mpifrtpx
 #FFLAGS	= -Kfast -fw -NRtrap
 #FFLAGS	= -Kfast,parallel,fp_precision -fw -NRtrap -O0
 #FFLAGS	= -Kfast,parallel,fp_precision -fw -NRtrap -Nlst=t 
-FFLAGS	= -Kfast,fp_precision -fw -NRtrap -Nlst=t 
+#FFLAGS	= -Kfast,fp_precision -fw -NRtrap -Nlst=t
+FFLAGS	= -Kfast,parallel -Knofp_contract -fw -NRtrap -Nlst=t
 ifeq "$(OMP)" ".omp"	
 FFLAGS += -Kopenmp
 endif
@@ -13,7 +14,7 @@ endif
 #FFLAGS	= -NRtrap -Haesux -Am
 #FFLAGS	= -Kfast -Nquickdbg -fw -NRtrap
 
-FOPTION = $(FFLAGS) -I$(OGCMDIR)/src/include -I$(OGCMDIR)/src/module -I$(OGCMDIR)/src/touza -I$(OGCMDIR)/src/build $(OPTBDY) $(OPTSRST) $(OPTBBL) $(OPTTRIPOLE) $(OPTIO) $(OPTEXMASK) $(OPTTOUZA)
+FOPTION = $(FFLAGS) -I$(OGCMDIR)/src/include -I$(OGCMDIR)/src/module -I$(OGCMDIR)/src/touza -I$(OGCMDIR)/src/build $(OPTBDY) $(OPTSRST) $(OPTBBL) $(OPTTRIPOLE) $(OPTIO) $(OPTEXMASK) $(OPTTOUZA) $(OPTCPL)
 
 AR	= ar r
 RANLIB	= ranlib

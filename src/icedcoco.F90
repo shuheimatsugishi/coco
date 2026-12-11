@@ -36,7 +36,11 @@ program icedcoco
   use ucloc
   use ufile
   use brdge
-  
+#ifdef OPT_CPL
+  use cpl_ocn, only: &
+    & cpl_ocn_setup, cpl_ocn_step, cpl_ocn_finalize
+#endif
+
 #ifdef OPT_TOUZA
   use TOUZA_Std_log, only: msg
 #else
@@ -142,6 +146,9 @@ program icedcoco
   call rdgeo
   call tmstup( &
     &           tstrt,   tend,     dt)
+#ifdef OPT_CPL
+  call cpl_ocn_setup(tstrt, dt)
+#endif
   call restrt( &
     &           tstrt, &
     &              ub,     vb,     tb, &
@@ -200,6 +207,9 @@ program icedcoco
   do
      tt = tt + dt
      nt = nt + 1
+#ifdef OPT_CPL
+     call cpl_ocn_step(tt, dt)
+#endif
      if (loglev > 1) then
         call css2yh(idate, tt)
         call rewnml(ifpar,jfpar)
@@ -332,6 +342,9 @@ program icedcoco
     &            ntss,    tss, &
     &          oflout, oflstk )
   call clcend('FINOUT')
+#ifdef OPT_CPL
+  call cpl_ocn_finalize(tt)
+#endif
   call clcout
   call parfin
   !$acc end data
@@ -367,6 +380,9 @@ subroutine parset
   use bgsid
 #endif
   use ufile
+#ifdef OPT_CPL
+  use cpl_ocn, only: cpl_ocn_init_comm
+#endif
 
   implicit none
 
@@ -381,9 +397,14 @@ subroutine parset
   integer :: key
   
 !!!  call mpi_init(ierr)
-  call mpi_comm_size(mpi_comm_world, nprocs, ierr)
   call mpi_comm_rank(mpi_comm_world, igrank, ierr)
+#ifdef OPT_CPL
+  ! the communicator for COCO is provided by the coupler
+  call cpl_ocn_init_comm(mpi_comm_ogcm)
+#else
   call mpi_comm_split(mpi_comm_world, 1, igrank, mpi_comm_ogcm, ierr)
+#endif
+  call mpi_comm_size(mpi_comm_ogcm, nprocs, ierr)
   call mpi_comm_rank(mpi_comm_ogcm, myrank, ierr)
   
   call rewnml(ifpar, jfpar)
@@ -402,23 +423,20 @@ subroutine parset
      write(jfpar, *) 'INODES:', inodes
      write(jfpar, *) 'JNODES:', jnodes
      write(jfpar, *) 'NPROCS:', nprocs
-     call mpi_finalize(ierr)
-     stop
+     call stop_all
   end if
 
   if ( (mod(nxg, inodes) .ne. 0) .or. (mod(nyg, jnodes) .ne. 0) ) then
      write(*, *) ' #### NODE NUMBER ERROR #### '
      write(*, *) ' The size of sub-regions must be identical. '
-     call mpi_finalize(ierr)
-     stop
+     call stop_all
   end if
 
 #ifdef OPT_TRIPOLE
   if ( (mod(inodes, 2) .ne. 0) .and. (inodes .ne. 1) ) then
      write(*, *) ' #### NODE NUMBER ERROR #### '
      write(*,*)'#### For tripolar grid, inodes shold be 1 or even.'
-     call mpi_finalize(ierr)
-     stop
+     call stop_all
   end if
 #endif
 
@@ -429,8 +447,7 @@ subroutine parset
      write(jfpar, *) 'NPROCS:', nprocs
      write(jfpar, *) &
        &   '### NDROOT must lie between 0 and NPROCS-1 ###'
-     call mpi_finalize(ierr)
-     stop
+     call stop_all
   end if
 
   irank = mod(myrank, inodes)
@@ -461,8 +478,7 @@ subroutine parset
            write(jfpar, *) 'INODES:', inodes
            write(jfpar, *) &
              &      '### INODES must be 1 or multiples of 2 ###'
-           call mpi_finalize(ierr)
-           stop
+           call stop_all
         endif
          
         ii = inodes / 2

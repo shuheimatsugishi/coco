@@ -17,6 +17,7 @@ module fshlw
 #ifdef OPT_WIDE_BT_SHFT
   use bt_shft, only :  nxydim_w
 #endif
+  use ufile, only : stop_all
   implicit none
 #include "coco.h"
   private
@@ -251,12 +252,12 @@ contains
 
        if (ncomm > min(nx,ny)) then
           write(jfpar,*) 'Error. ncomm should be <= min(nx,ny)'
-          stop
+          call stop_all
        end if
        if( (.not. lnovis) .or. otide) then
           write(jfpar,*) 'Error. OPT_WIDE_BT_SHFT is currently applicable ' &
                        //'for lnovis=.ture.  and otide=.false. '
-          stop
+          call stop_all
        end if
 
        if ( accb <= 0.d0 ) then
@@ -524,7 +525,7 @@ contains
          &     rxu,    ryu,                                           &
          &     dzm
     use zocmsk,  only :  amskv,  amfvx,  amfvy, nbot
-    use zocnod,  only :  iroot,  myrank
+    use zocnod,  only :  iroot,  myrank, mpi_comm_ogcm
     use zocfil,  only :  ncf
     use ufile
 #ifdef OPT_IO_COCOMPI
@@ -1204,7 +1205,7 @@ contains
             CALL PLEPH(JD, NTARG, NCTR, R, &
      &                 NRFILE, NRECL, KSIZE, CPLEPH)
          END IF
-         CALL MPI_BCAST(R, 6, MPI_REAL8, IROOT, MPI_COMM_WORLD, IERR)
+         CALL MPI_BCAST(R, 6, MPI_REAL8, IROOT, MPI_COMM_OGCM, IERR)
 
          DIS(I) = SQRT(R(1)*R(1) + R(2)*R(2) + R(3)*R(3))
 
@@ -1319,7 +1320,7 @@ contains
           ENDDO
           WRITE(6,297)
   297     FORMAT(' *****  NO NUTATIONS ON THE EPHEMERIS FILE  *****')
-          STOP
+          call stop_all
         ENDIF
 
 !C     CHECK FOR LIBRATIONS
@@ -1342,7 +1343,7 @@ contains
         ELSE
           WRITE(6,298)
   298     FORMAT(' *****  NO LIBRATIONS ON THE EPHEMERIS FILE  *****')
-          STOP
+          call stop_all
         ENDIF
 
 !C       FORCE BARYCENTRIC OUTPUT BY 'STATE'
@@ -1641,11 +1642,11 @@ contains
  198  FORMAT(' ***  Requested JED,',f12.2, &
      & ' not within ephemeris limits,',2f12.2,'  ***')
 
-      STOP
+      call stop_all
 
    99 WRITE(*,'(2F12.2,A80)')ET2,'ERROR RETURN IN STATE'
 
-      STOP
+      call stop_all
     END SUBROUTINE STATE
 
 !C+++++++++++++++++++++++++++++

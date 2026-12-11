@@ -19,7 +19,7 @@ module ufile
 #ifdef OPT_IO_COCOMPI
  & mpi_filopn, mpi_filcls, mpi_filcls_all, &
 #endif
- & filopn, filcls, rewnml, cstnml, stop_msg
+ & filopn, filcls, rewnml, cstnml, stop_msg, stop_all
 
 
  logical, save   ::  opn(nfmax)
@@ -200,7 +200,7 @@ contains
     write(jfile, *)                                                            &
    &          '*** ERROR OCCURS while reading namelist:', cnnml,               &
    &          ' at subroutine:', cnsbr, ' ***'
-    stop
+    call stop_all
  end if
 
  return
@@ -215,7 +215,7 @@ contains
  if (istat > 0) then ! an error occured while reading
     write(jfile, '(a,i5,a)') '*** ERROR OCCURS while reading namelist. Line:',  &
          line,' of '//fname
-    stop
+    call stop_all
  end if
 
  return
@@ -232,7 +232,20 @@ contains
    write(jfpar,'(a,i4,a)')'program stopped at line ', line, ' of '//cfil
    write(jfpar,'(a)')cmsg
    write(jfpar,'(a)')'===================================================='
-   stop
+   call stop_all
 
  end subroutine stop_msg
+
+ subroutine stop_all
+   use zocfil, only : nfstdo
+   implicit none
+#include "mpif.h"
+   integer :: ierr
+
+   flush(nfstdo)
+   call mpi_abort(mpi_comm_world, 1, ierr)
+   stop
+
+ end subroutine stop_all
+
 end module ufile
