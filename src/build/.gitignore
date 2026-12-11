@@ -1,0 +1,4 @@
+*.F90
+*.F
+OBJLIST
+makefile.dep

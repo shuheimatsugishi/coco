@@ -22,5 +22,7 @@ endif
 clean:
 	$(RM) *~ *.o *.mod *.trace *.L core ../lib/*
 	$(MAKE) -C module $@
+ifeq "$(OPTTOUZA)" "-DOPT_TOUZA"
 	$(MAKE) -C touza $@
+endif
 	$(MAKE) -C build $@

@@ -5,3 +5,6 @@
 *.o
 *.a
 *.mod
+*.lst
+src/Mkinclude
+src/module/makefile.dep
