@@ -741,7 +741,7 @@ contains
     
     if (lnovis) return
 !$acc kernels default(present)
-!$omp parallel do privete( ij )
+!$omp parallel do private( ij )
     do ij = 1, nxydim
        fux(ij) = 0.d0
        fuy(ij) = 0.d0

@@ -840,6 +840,17 @@ subroutine flxtrc( &
 !$acc kernels default(present)
 !$omp parallel private(k, n, ij, kuu, ku, kd, ijls, ijlw, ijlsw)
 !$omp do
+  do k = kstr+1, kend
+     do ij = ijtstr, ijtend
+              diffz(ij, k) = &
+                & (  ahv(ij, k) &
+                &  + ahi3d(ij, k) * (  zdzdx(ij, k) * zdzdx(ij, k) &
+                &                    + zdzdy(ij, k) * zdzdy(ij, k) ) ) * &
+                & rzm(ij, k) * amftz(ij, k)
+     end do
+  end do
+!$omp end do
+!$omp do
 #ifdef OPT_OFFLINE
   do n = 3, ntdim
 #else
@@ -851,11 +862,11 @@ subroutine flxtrc( &
         kd  = k + 1
         do ij = ijtstr, ijtend
 
-           diffz(ij, k) = &
-             & (  ahv(ij, k) &
-             &  + ahi3d(ij, k) * (  zdzdx(ij, k) * zdzdx(ij, k) &
-             &                    + zdzdy(ij, k) * zdzdy(ij, k) ) ) * &
-             & rzm(ij, k) * amftz(ij, k)
+!           diffz(ij, k) = &
+!             & (  ahv(ij, k) &
+!             &  + ahi3d(ij, k) * (  zdzdx(ij, k) * zdzdx(ij, k) &
+!             &                    + zdzdy(ij, k) * zdzdy(ij, k) ) ) * &
+!             & rzm(ij, k) * amftz(ij, k)
 
            ftz(ij, k, n) =  &
              & (  diffz(ij, k) * (tx(ij, ku, n) - tx(ij, k, n)) &
@@ -1105,7 +1116,7 @@ subroutine flxtrc( &
 ! ---- SOM 
 
 ! ---- mass contained in a tracer grid
-
+!$omp parallel
 !$acc kernels default(present)
 !$omp do
 #ifdef OPT_OFFLINE
@@ -1150,7 +1161,7 @@ subroutine flxtrc( &
 
 ! ---- in X-direction
 
-!$omp do
+!$omp do private(ijlw, ijlsw)
   do k = kstr, kend
      do ij = ijtstr-nxdim-1, ijtend+nxdim+1
 
@@ -2124,11 +2135,10 @@ subroutine flxtrc( &
 !$omp end do
 
 !    ---- calculating flux between box (i,j,k-1) <---> (i,j,k)
-!$omp do
      do k = kstr, kend
 
         ku = k - 1
-
+!$omp do
         do ij = ijtstr, ijtend
 
            alfq  = alf(ij, k) * alf(ij, k)
@@ -2157,7 +2167,9 @@ subroutine flxtrc( &
              
            end if
         end do
+!$omp end do
 
+!$omp do
         do ij = ijtstr, ijtend
 
            alfq  = alf(ij, k) * alf(ij, k)
@@ -2187,16 +2199,15 @@ subroutine flxtrc( &
              
            end if
         end do
-
-     end do
 !$omp end do
 
+     end do
+
 !    ---- put the temporary moments (fi) into appropriate neighboring boxes
-!$omp do
      do k = kstr, kend
 
         ku = k - 1
-
+!$omp do
         do ij = ijtstr, ijtend
 
            if ( uv(ij, k) .gt. 0.d0 ) then
@@ -2279,8 +2290,8 @@ subroutine flxtrc( &
            end if
 
         end do
+!$omp end do        
      end do
-!$omp end do
 !$omp end parallel
 !$acc end kernels
   end do
